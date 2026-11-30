@@ -63,7 +63,7 @@ FixSalone collects, checks, forwards and tracks reports. It does not fix problem
 ## Team
 
    Name                           Student ID  
-James John Jeremiah Marke         905006303
+|James John Jeremiah Marke |        905006303|
 Mariama Barrie.                   905006320
 Oladie Cynthia Coker              905006027
 Chernor Osman Iyne                905006286
