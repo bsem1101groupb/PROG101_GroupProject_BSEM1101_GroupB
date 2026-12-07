@@ -28,25 +28,41 @@ The reporter's phone number is never shared with the agency, only a tracking cod
 ## Modules
 Module  Responsibility
 
- M1 Access and Roles:  Account creation & login; Citizen, Moderator, Agency Officer, Admin 
- M2 Report Submission:  Photo, location, details, tracking code, offline queue 
- M3 Verification and Triage: Quality check, privacy blur, duplicates, priority score
- M4 Routing and Forwarding:  Find the responsible agency and send the case
- M5 Tracking and Feedback:  Status updates, SMS, deadline check, escalation
- M6 Dashboard:  Results by category, district and agency 
+The **Submit a Report (Module )** flowchart handles the end-to-end intake, validation, routing, prioritization, and submission of community issue reports on the **FixSalone Citizen Portal**.
 
-## Key Rules (configurable)
+Its specific responsibilities break down across the main workflow and two supporting helper functions:
 
-- **Duplicate:** same category, within 100 m, within 7 days.
-- **Priority score:** severity (10, 20 or 30) + 2 per report (max 10) + 20 if danger to life. URGENT at 40 or more, HIGH at 25 or more.
-- **Deadlines:** agency acknowledges within 5 days and resolves within 30 days; up to 3 escalation levels.
+* **Quota & Pre-Submission Validation (`Main`):**
+* Displays the portal welcome banner and submission rules.
+* Checks the user's daily report count and blocks further submissions if the limit of **5 reports per day** has been reached.
+* Enforces mandatory evidence requirements by ensuring a **photo** is attached and a valid **location** is provided (either via GPS or a manual pin/landmark).
+
+
+* **Data Collection & Input Validation (`Main` & `AskYesNo`):**
+* Prompts for and validates the issue category (1–8), severity level (1–3), non-blank problem description, and whether there is a danger to life.
+* Uses the `AskYesNo` helper function to standardize and validate all binary (`1` = yes, `0` = no) user prompts.
+
+
+* **Emergency Escalation & SLA Prioritization (`Main`):**
+* Flags life-threatening emergencies by advising the user to call emergency services directly (999 / 117) and automatically elevating the report's severity to **High**.
+* Assigns a Service Level Agreement (SLA) target response window based on severity: **High** (24 hours), **Medium** (3–5 days), or **Low** (7–14 days).
+
+
+* **Agency Routing (`GetAgency`):**
+* Maps the chosen issue category to the responsible Sierra Leonean authority (such as Guma Valley Water Company, EDSA, SLRA, Local City Council, EPA, Ministry of Health, Sierra Leone Police/ONS, or the Central Municipal Desk).
+
+
+* **Confirmation, Tracking & Delivery (`Main`):**
+* Presents a summary of the assigned agency, priority level, and description for final user confirmation before deducting from the daily quota.
+* Generates a unique tracking code (`FS-XXXX-XXX`) and either transmits the report immediately (if online) or saves it locally on the device to auto-send once connectivity returns.
+
 
 ## Repository Contents
 
 
 README.md           This file
-pseudocode.md       Pseudocode for all modules
-flowcharts/         7 flowcharts (PNG) and Graphviz sources
+pseudocode.md       Pseudocode for the flowchart
+flowcharts/         Main flowchart 
 docs/               Final report, presentation, meeting minutes
 
 ## Open Source, DPG and SDGs
