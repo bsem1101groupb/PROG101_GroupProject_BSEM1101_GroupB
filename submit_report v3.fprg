@@ -1,0 +1,208 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="FixSalone - Submit a report (v3)"/>
+        <attribute name="authors" value="PROG101 Group"/>
+        <attribute name="about" value="FixSalone - PROG101 Final Project (Modular, Routed &amp; Validated)"/>
+        <attribute name="saved" value="2026-12-06 04:01:00 PM"/>
+        <attribute name="created" value="WklQUE9SQUg7TEFQVE9QLTBVQ1A1TlBJOzIwMjYtMTItMDY7MTE6Mzc6MjAgQU07Mjk1Ng=="/>
+        <attribute name="edited" value="WklQUE9SQUg7TEFQVE9QLTBVQ1A1TlBJOzIwMjYtMTItMDY7MDQ6MDE6MDAgUE07MzszMDcx"/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <comment text="Module 2 - Submit a report (Welcome banner, validation, agency routing, priority SLA, and confirmation)"/>
+            <declare name="reportsToday, photo, gpsOK, pinGiven, category, severity, danger, connection, confirmSubmit" type="Integer" array="False" size=""/>
+            <declare name="description, trackingCode, targetAgency, priorityLabel" type="String" array="False" size=""/>
+            <declare name="locationOK" type="Boolean" array="False" size=""/>
+            <output expression="&quot;=========================================&quot;" newline="True"/>
+            <output expression="&quot;   Welcome to FixSalone Citizen Portal   &quot;" newline="True"/>
+            <output expression="&quot;Report community issues directly to agencies.&quot;" newline="True"/>
+            <output expression="&quot;Note: Photo, location, and max 5 reports/day.&quot;" newline="True"/>
+            <output expression="&quot;=========================================&quot;" newline="True"/>
+            <output expression="&quot;How many reports have you sent today?&quot;" newline="True"/>
+            <input variable="reportsToday"/>
+            <while expression="reportsToday &lt; 0">
+                <output expression="&quot;Invalid number. Please enter 0 or higher:&quot;" newline="True"/>
+                <input variable="reportsToday"/>
+            </while>
+            <if expression="reportsToday &gt;= 5">
+                <then>
+                    <output expression="&quot;Daily report limit (5/5) reached. Try again tomorrow.&quot;" newline="True"/>
+                </then>
+                <else>
+                    <assign variable="photo" expression="AskYesNo(&quot;Photo taken? 1 = yes, 0 = no&quot;)"/>
+                    <if expression="photo = 0">
+                        <then>
+                            <output expression="&quot;A photo is required to submit a report.&quot;" newline="True"/>
+                        </then>
+                        <else>
+                            <assign variable="gpsOK" expression="AskYesNo(&quot;GPS found? 1 = yes, 0 = no&quot;)"/>
+                            <assign variable="locationOK" expression="false"/>
+                            <if expression="gpsOK = 1">
+                                <then>
+                                    <assign variable="locationOK" expression="true"/>
+                                </then>
+                                <else>
+                                    <assign variable="pinGiven" expression="AskYesNo(&quot;GPS not found. Did you drop a pin or give a landmark? 1 = yes, 0 = no&quot;)"/>
+                                    <if expression="pinGiven = 1">
+                                        <then>
+                                            <assign variable="locationOK" expression="true"/>
+                                        </then>
+                                        <else/>
+                                    </if>
+                                </else>
+                            </if>
+                            <if expression="locationOK = false">
+                                <then>
+                                    <output expression="&quot;Location is required (GPS or a dropped pin/landmark).&quot;" newline="True"/>
+                                </then>
+                                <else>
+                                    <output expression="&quot;Category? 1 Water, 2 Electricity, 3 Roads, 4 Waste &amp; drainage, 5 Environment, 6 Health hazard, 7 Public safety, 8 Other&quot;" newline="True"/>
+                                    <input variable="category"/>
+                                    <while expression="category &lt; 1 or category &gt; 8">
+                                        <output expression="&quot;Invalid category. Please enter a number from 1 to 8:&quot;" newline="True"/>
+                                        <input variable="category"/>
+                                    </while>
+                                    <assign variable="targetAgency" expression="GetAgency(category)"/>
+                                    <output expression="&quot;Severity? 1 Low, 2 Medium, 3 High&quot;" newline="True"/>
+                                    <input variable="severity"/>
+                                    <while expression="severity &lt; 1 or severity &gt; 3">
+                                        <output expression="&quot;Invalid severity. Enter 1 (Low), 2 (Medium), or 3 (High):&quot;" newline="True"/>
+                                        <input variable="severity"/>
+                                    </while>
+                                    <output expression="&quot;Describe the problem:&quot;" newline="True"/>
+                                    <input variable="description"/>
+                                    <while expression="description = &quot;&quot;">
+                                        <output expression="&quot;Description cannot be blank. Please describe the problem:&quot;" newline="True"/>
+                                        <input variable="description"/>
+                                    </while>
+                                    <assign variable="danger" expression="AskYesNo(&quot;Danger to life? 1 = yes, 0 = no&quot;)"/>
+                                    <if expression="danger = 1">
+                                        <then>
+                                            <output expression="&quot;WARNING: For emergencies, also call emergency services directly (e.g. 999 / 117).&quot;" newline="True"/>
+                                            <assign variable="severity" expression="3"/>
+                                        </then>
+                                        <else/>
+                                    </if>
+                                    <if expression="severity = 3">
+                                        <then>
+                                            <assign variable="priorityLabel" expression="&quot;HIGH (24-hour target response)&quot;"/>
+                                        </then>
+                                        <else>
+                                            <if expression="severity = 2">
+                                                <then>
+                                                    <assign variable="priorityLabel" expression="&quot;MEDIUM (3-5 days target response)&quot;"/>
+                                                </then>
+                                                <else>
+                                                    <assign variable="priorityLabel" expression="&quot;LOW (7-14 days target response)&quot;"/>
+                                                </else>
+                                            </if>
+                                        </else>
+                                    </if>
+                                    <output expression="&quot;--- REPORT SUMMARY ---&quot;" newline="True"/>
+                                    <output expression="&quot;Assigned Agency: &quot; &amp; targetAgency" newline="True"/>
+                                    <output expression="&quot;Priority Level: &quot; &amp; priorityLabel" newline="True"/>
+                                    <output expression="&quot;Description: &quot; &amp; description" newline="True"/>
+                                    <assign variable="confirmSubmit" expression="AskYesNo(&quot;Submit this report? 1 = yes, 0 = cancel&quot;)"/>
+                                    <if expression="confirmSubmit = 0">
+                                        <then>
+                                            <output expression="&quot;Report cancelled. No daily quota used.&quot;" newline="True"/>
+                                        </then>
+                                        <else>
+                                            <assign variable="reportsToday" expression="reportsToday + 1"/>
+                                            <assign variable="trackingCode" expression="&quot;FS-&quot; &amp; (1000 + Random(9000)) &amp; &quot;-&quot; &amp; (100 + Random(900))"/>
+                                            <assign variable="connection" expression="AskYesNo(&quot;Connection available? 1 = yes, 0 = no&quot;)"/>
+                                            <if expression="connection = 1">
+                                                <then>
+                                                    <output expression="&quot;Report forwarded to &quot; &amp; targetAgency &amp; &quot;. Receipt confirmation sent.&quot;" newline="True"/>
+                                                </then>
+                                                <else>
+                                                    <output expression="&quot;Saved on your phone. It will auto-send to &quot; &amp; targetAgency &amp; &quot; when online.&quot;" newline="True"/>
+                                                </else>
+                                            </if>
+                                            <output expression="&quot;Your tracking code is &quot; &amp; trackingCode" newline="True"/>
+                                            <output expression="&quot;Reports sent today: &quot; &amp; reportsToday &amp; &quot;/5&quot;" newline="True"/>
+                                        </else>
+                                    </if>
+                                </else>
+                            </if>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+    <function name="AskYesNo" type="Integer" variable="choice">
+        <parameters>
+            <parameter name="prompt" type="String" array="False"/>
+        </parameters>
+        <body>
+            <declare name="choice" type="Integer" array="False" size=""/>
+            <output expression="prompt" newline="True"/>
+            <input variable="choice"/>
+            <while expression="choice != 0 and choice != 1">
+                <output expression="&quot;Invalid input. Please enter 1 (yes) or 0 (no):&quot;" newline="True"/>
+                <input variable="choice"/>
+            </while>
+        </body>
+    </function>
+    <function name="GetAgency" type="String" variable="agency">
+        <parameters>
+            <parameter name="cat" type="Integer" array="False"/>
+        </parameters>
+        <body>
+            <declare name="agency" type="String" array="False" size=""/>
+            <if expression="cat = 1">
+                <then>
+                    <assign variable="agency" expression="&quot;Guma Valley Water Company / Ministry of Water Resources&quot;"/>
+                </then>
+                <else>
+                    <if expression="cat = 2">
+                        <then>
+                            <assign variable="agency" expression="&quot;EDSA (Electricity Distribution &amp; Supply Authority)&quot;"/>
+                        </then>
+                        <else>
+                            <if expression="cat = 3">
+                                <then>
+                                    <assign variable="agency" expression="&quot;SLRA (Sierra Leone Roads Authority)&quot;"/>
+                                </then>
+                                <else>
+                                    <if expression="cat = 4">
+                                        <then>
+                                            <assign variable="agency" expression="&quot;Local City Council / Sanitation Department&quot;"/>
+                                        </then>
+                                        <else>
+                                            <if expression="cat = 5">
+                                                <then>
+                                                    <assign variable="agency" expression="&quot;EPA (Environment Protection Agency)&quot;"/>
+                                                </then>
+                                                <else>
+                                                    <if expression="cat = 6">
+                                                        <then>
+                                                            <assign variable="agency" expression="&quot;Ministry of Health&quot;"/>
+                                                        </then>
+                                                        <else>
+                                                            <if expression="cat = 7">
+                                                                <then>
+                                                                    <assign variable="agency" expression="&quot;Sierra Leone Police / ONS&quot;"/>
+                                                                </then>
+                                                                <else>
+                                                                    <assign variable="agency" expression="&quot;Central Municipal Desk&quot;"/>
+                                                                </else>
+                                                            </if>
+                                                        </else>
+                                                    </if>
+                                                </else>
+                                            </if>
+                                        </else>
+                                    </if>
+                                </else>
+                            </if>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>
