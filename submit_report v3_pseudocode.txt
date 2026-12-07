@@ -1,0 +1,140 @@
+Function Main
+    ... Module 2 - Submit a report (Welcome banner, validation, agency routing, priority SLA, and confirmation)
+    Declare Integer reportsToday, photo, gpsOK, pinGiven, category, severity, danger, connection, confirmSubmit
+    Declare String description, trackingCode, targetAgency, priorityLabel
+    Declare Boolean locationOK
+
+    Output "========================================="
+    Output "   Welcome to FixSalone Citizen Portal   "
+    Output "Report community issues directly to agencies."
+    Output "Note: Photo, location, and max 5 reports/day."
+    Output "========================================="
+    Output "How many reports have you sent today?"
+    Input reportsToday
+    While reportsToday < 0
+        Output "Invalid number. Please enter 0 or higher:"
+        Input reportsToday
+    End
+    If reportsToday >= 5
+        Output "Daily report limit (5/5) reached. Try again tomorrow."
+    Else
+        Assign photo = AskYesNo("Photo taken? 1 = yes, 0 = no")
+        If photo = 0
+            Output "A photo is required to submit a report."
+        Else
+            Assign gpsOK = AskYesNo("GPS found? 1 = yes, 0 = no")
+            Assign locationOK = false
+            If gpsOK = 1
+                Assign locationOK = true
+            Else
+                Assign pinGiven = AskYesNo("GPS not found. Did you drop a pin or give a landmark? 1 = yes, 0 = no")
+                If pinGiven = 1
+                    Assign locationOK = true
+                End
+            End
+            If locationOK = false
+                Output "Location is required (GPS or a dropped pin/landmark)."
+            Else
+                Output "Category? 1 Water, 2 Electricity, 3 Roads, 4 Waste & drainage, 5 Environment, 6 Health hazard, 7 Public safety, 8 Other"
+                Input category
+                While category < 1 or category > 8
+                    Output "Invalid category. Please enter a number from 1 to 8:"
+                    Input category
+                End
+                Assign targetAgency = GetAgency(category)
+                Output "Severity? 1 Low, 2 Medium, 3 High"
+                Input severity
+                While severity < 1 or severity > 3
+                    Output "Invalid severity. Enter 1 (Low), 2 (Medium), or 3 (High):"
+                    Input severity
+                End
+                Output "Describe the problem:"
+                Input description
+                While description = ""
+                    Output "Description cannot be blank. Please describe the problem:"
+                    Input description
+                End
+                Assign danger = AskYesNo("Danger to life? 1 = yes, 0 = no")
+                If danger = 1
+                    Output "WARNING: For emergencies, also call emergency services directly (e.g. 999 / 117)."
+                    Assign severity = 3
+                End
+                If severity = 3
+                    Assign priorityLabel = "HIGH (24-hour target response)"
+                Else
+                    If severity = 2
+                        Assign priorityLabel = "MEDIUM (3-5 days target response)"
+                    Else
+                        Assign priorityLabel = "LOW (7-14 days target response)"
+                    End
+                End
+                Output "--- REPORT SUMMARY ---"
+                Output "Assigned Agency: " & targetAgency
+                Output "Priority Level: " & priorityLabel
+                Output "Description: " & description
+                Assign confirmSubmit = AskYesNo("Submit this report? 1 = yes, 0 = cancel")
+                If confirmSubmit = 0
+                    Output "Report cancelled. No daily quota used."
+                Else
+                    Assign reportsToday = reportsToday + 1
+                    Assign trackingCode = "FS-" & (1000 + Random(9000)) & "-" & (100 + Random(900))
+                    Assign connection = AskYesNo("Connection available? 1 = yes, 0 = no")
+                    If connection = 1
+                        Output "Report forwarded to " & targetAgency & ". Receipt confirmation sent."
+                    Else
+                        Output "Saved on your phone. It will auto-send to " & targetAgency & " when online."
+                    End
+                    Output "Your tracking code is " & trackingCode
+                    Output "Reports sent today: " & reportsToday & "/5"
+                End
+            End
+        End
+    End
+End
+
+Function AskYesNo (String prompt)
+    Declare Integer choice
+
+    Output prompt
+    Input choice
+    While choice != 0 and choice != 1
+        Output "Invalid input. Please enter 1 (yes) or 0 (no):"
+        Input choice
+    End
+    Return Integer choice
+End
+
+Function GetAgency (Integer cat)
+    Declare String agency
+
+    If cat = 1
+        Assign agency = "Guma Valley Water Company / Ministry of Water Resources"
+    Else
+        If cat = 2
+            Assign agency = "EDSA (Electricity Distribution & Supply Authority)"
+        Else
+            If cat = 3
+                Assign agency = "SLRA (Sierra Leone Roads Authority)"
+            Else
+                If cat = 4
+                    Assign agency = "Local City Council / Sanitation Department"
+                Else
+                    If cat = 5
+                        Assign agency = "EPA (Environment Protection Agency)"
+                    Else
+                        If cat = 6
+                            Assign agency = "Ministry of Health"
+                        Else
+                            If cat = 7
+                                Assign agency = "Sierra Leone Police / ONS"
+                            Else
+                                Assign agency = "Central Municipal Desk"
+                            End
+                        End
+                    End
+                End
+            End
+        End
+    End
+    Return String agency
+End
